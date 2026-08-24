@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-palette="bean">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>FlowTime Theme Preview</title>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Primitive */
+      --neutral-0: #ffffff;
+      --neutral-50: #f7f8f8;
+      --neutral-100: #eef1f3;
+      --neutral-300: #d9dee1;
+      --neutral-500: #aeb7bc;
+      --neutral-700: #687076;
+      --neutral-900: #171a1c;
+      --green-50: #e4f1ed;
+      --green-600: #186a5a;
+      --bean-100: #d9efc9;
+      --bean-800: #315b2a;
+      --goose-100: #f7eca8;
+      --goose-800: #5e5200;
+      --peach-100: #f6d2b4;
+      --peach-800: #6e3f25;
+      --blue-100: #e8eff7;
+      --blue-700: #315f91;
+      --purple-100: #efe6f5;
+      --purple-700: #6a3f78;
+      --rose-100: #fae8ed;
+      --rose-700: #a34a64;
+      --lavender-100: #ece9fb;
+      --lavender-700: #554b91;
+      --apricot-100: #ffead5;
+      --apricot-700: #8a4d1f;
+      --warm-100: #f2ece8;
+      --warm-700: #704d39;
+      --red-50: #f7eaea;
+      --red-600: #a13838;
+
+      /* Semantic */
+      --canvas: var(--neutral-100);
+      --surface: var(--neutral-0);
+      --surface-subtle: var(--neutral-50);
+      --text: var(--neutral-900);
+      --text-muted: var(--neutral-700);
+      --border: var(--neutral-300);
+      --border-strong: var(--neutral-500);
+      --action: var(--neutral-900);
+      --theme-soft: var(--bean-100);
+      --theme-strong: var(--bean-800);
+      --accent: var(--theme-strong);
+      --accent-soft: var(--theme-soft);
+      --info: var(--blue-700);
+      --info-soft: var(--blue-100);
+      --time-action: var(--rose-700);
+      --time-action-soft: var(--rose-100);
+      --time-action-ink: #ffffff;
+      --time-elapsed: var(--lavender-700);
+      --time-elapsed-soft: var(--lavender-100);
+      --time-upcoming: var(--apricot-700);
+      --time-upcoming-soft: var(--apricot-100);
+      --danger: var(--red-600);
+      --danger-soft: var(--red-50);
+      --focus: color-mix(in srgb, var(--theme-strong) 32%, transparent);
+      --shadow: 0 16px 44px rgba(23, 26, 28, .12);
+
+      /* Component */
+      --button-primary-bg: var(--action);
+      --button-primary-text: var(--neutral-0);
+      --button-secondary-bg: var(--surface);
+      --button-secondary-text: var(--text);
+      --input-bg: var(--surface);
+      --input-border: var(--border-strong);
+      --nav-active: var(--theme-strong);
+
+      --radius-control: 6px;
+      --radius-panel: 8px;
+      --tap: 48px;
+    }
+
+    [data-palette="goose"] { --theme-soft: var(--goose-100); --theme-strong: var(--goose-800); }
+    [data-palette="peach"] { --theme-soft: var(--peach-100); --theme-strong: var(--peach-800); }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bean-100: #243a24;
+      --bean-800: #b9d9a5;
+      --goose-100: #3d3820;
+      --goose-800: #e8d978;
+      --peach-100: #402f25;
+      --peach-800: #e8b992;
+      --canvas: #111516;
+      --surface: #191e20;
+      --surface-subtle: #22282b;
+      --text: #f3f6f5;
+      --text-muted: #aeb8b7;
+      --border: #343c3f;
+      --border-strong: #596468;
+      --action: #eef3f1;
+      --theme-soft: #243a24;
+      --theme-strong: #b9d9a5;
+      --accent: var(--theme-strong);
+      --accent-soft: var(--theme-soft);
+      --info: #9bbde2;
+      --info-soft: #213344;
+      --time-action: #f0a4b8;
+      --time-action-soft: #492b35;
+      --time-action-ink: #25141a;
+      --time-elapsed: #c8c1ff;
+      --time-elapsed-soft: #312d4a;
+      --time-upcoming: #f2bd8d;
+      --time-upcoming-soft: #493425;
+      --danger: #ef9a9a;
+      --danger-soft: #422626;
+      --focus: color-mix(in srgb, var(--theme-strong) 42%, transparent);
+      --shadow: 0 16px 44px rgba(0, 0, 0, .32);
+      --button-primary-bg: #eef3f1;
+      --button-primary-text: #171a1c;
+      --button-secondary-bg: var(--surface);
+      --button-secondary-text: var(--text);
+      --input-bg: var(--surface-subtle);
+      --nav-active: var(--accent);
+    }
+
+    [data-theme="dark"][data-palette="goose"] { --theme-soft: #3d3820; --theme-strong: #e8d978; }
+    [data-theme="dark"][data-palette="peach"] { --theme-soft: #402f25; --theme-strong: #e8b992; }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--canvas);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+      backdrop-filter: blur(14px);
+    }
+    .topbar-inner {
+      width: min(1180px, calc(100% - 36px));
+      min-height: 68px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 50%;
+      color: var(--accent);
+    }
+    .brand-mark svg { width: 20px; }
+    .brand strong, .brand span { display: block; }
+    .brand strong { font-size: 16px; }
+    .brand span { color: var(--text-muted); font-size: 11px; margin-top: 2px; }
+    .icon-button {
+      width: var(--tap);
+      height: var(--tap);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .icon-button:hover { background: var(--surface-subtle); }
+    .icon-button svg { width: 20px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+    .palette-switch { display: flex; padding: 3px; gap: 2px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-subtle); }
+    .palette-option { min-height: 38px; padding: 7px 10px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--text-muted); font-size: 12px; }
+    .palette-option[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 750; }
+
+    main { width: min(1180px, calc(100% - 36px)); margin: auto; padding: 40px 0 64px; }
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr);
+      gap: 42px;
+      align-items: end;
+      padding-bottom: 34px;
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow { color: var(--accent); font-size: 12px; font-weight: 750; }
+    h1 { margin: 8px 0 12px; max-width: 12ch; font-size: 42px; line-height: 1.12; }
+    .intro p { margin: 0; color: var(--text-muted); line-height: 1.65; max-width: 60ch; }
+    .theme-summary { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--border); border-radius: var(--radius-panel); overflow: hidden; }
+    .summary-item { min-width: 0; padding: 15px 12px; border-right: 1px solid var(--border); background: var(--surface); }
+    .summary-item:last-child { border-right: 0; }
+    .summary-item strong, .summary-item span { display: block; }
+    .summary-item strong { font-size: 14px; }
+    .summary-item span { margin-top: 4px; color: var(--text-muted); font-size: 10px; }
+
+    section { padding-top: 42px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+    h2 { margin: 0; font-size: 22px; }
+    .section-head p { margin: 0; max-width: 56ch; color: var(--text-muted); font-size: 13px; line-height: 1.55; }
+
+    .swatch-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    .swatch { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface); }
+    .swatch-color { height: 86px; background: var(--swatch); }
+    .swatch-meta { padding: 11px; }
+    .swatch-meta strong, .swatch-meta code { display: block; overflow-wrap: anywhere; }
+    .swatch-meta strong { font-size: 12px; }
+    .swatch-meta code { margin-top: 4px; color: var(--text-muted); font-size: 10px; }
+
+    .time-result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 10px; }
+    .time-result {
+      min-height: 108px; padding: 16px; display: grid; align-content: center;
+      color: var(--result-text); background: var(--result-bg); border-radius: 14px;
+    }
+    .time-result span, .time-result strong, .time-result small { display: block; }
+    .time-result span { font-size: 11px; font-weight: 750; }
+    .time-result strong { margin-top: 5px; font-size: 28px; font-variant-numeric: tabular-nums; }
+    .time-result small { margin-top: 3px; font-size: 11px; }
+    .time-result.elapsed { --result-text: var(--time-elapsed); --result-bg: var(--time-elapsed-soft); }
+    .time-result.upcoming { --result-text: var(--time-upcoming); --result-bg: var(--time-upcoming-soft); }
+
+    .phase-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+    .phase {
+      min-height: 108px;
+      padding: 14px;
+      border-radius: var(--radius-control);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--phase-text);
+      background: var(--phase-bg);
+      border: 1px var(--phase-line, solid) var(--phase-border, transparent);
+    }
+    .phase strong { font-size: 13px; }
+    .phase span { font-size: 10px; line-height: 1.45; }
+    .phase.fact { --phase-bg: #186a5a; --phase-text: #ffffff; }
+    .phase.follicular { --phase-bg: var(--blue-100); --phase-text: var(--blue-700); }
+    .phase.fertile { --phase-bg: #f3edcf; --phase-text: #665713; }
+    .phase.ovulation { --phase-bg: var(--purple-100); --phase-text: var(--purple-700); --phase-border: var(--purple-700); --phase-line: dashed; }
+    .phase.luteal { --phase-bg: var(--warm-100); --phase-text: var(--warm-700); }
+    .phase.next { --phase-bg: var(--green-50); --phase-text: var(--green-600); --phase-border: var(--green-600); --phase-line: dashed; }
+
+    .showcase {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
+      gap: 28px;
+      align-items: start;
+    }
+    .component-stack { border-top: 1px solid var(--border); }
+    .component-row { padding: 22px 0; border-bottom: 1px solid var(--border); }
+    .component-row > strong { display: block; margin-bottom: 12px; font-size: 13px; }
+    .button-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .button {
+      min-height: var(--tap);
+      padding: 11px 16px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-control);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .button svg { width: 18px; }
+    .button.primary { background: var(--button-primary-bg); color: var(--button-primary-text); }
+    .button.secondary { background: var(--button-secondary-bg); color: var(--button-secondary-text); border-color: var(--border-strong); }
+    .button.danger { background: var(--danger); color: #ffffff; }
+    .button:disabled { background: var(--surface-subtle); color: var(--text-muted); border-color: var(--border); cursor: not-allowed; }
+    .field { max-width: 420px; }
+    .field label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 700; }
+    .field input { width: 100%; min-height: var(--tap); padding: 11px 12px; border: 1px solid var(--input-border); border-radius: var(--radius-control); background: var(--input-bg); color: var(--text); }
+    .field p { margin: 6px 0 0; color: var(--text-muted); font-size: 11px; }
+    .notice { padding: 13px 14px; border-left: 3px solid var(--info); background: var(--info-soft); color: var(--text); font-size: 13px; line-height: 1.55; }
+    .notice.sensitive { border-color: var(--accent); background: var(--accent-soft); }
+    .notice.danger { border-color: var(--danger); background: var(--danger-soft); }
+
+    .phone {
+      width: 100%;
+      min-height: 690px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      border-radius: 28px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .phone-status { min-height: 28px; padding: 8px 17px 0; display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; }
+    .phone-header { min-height: 60px; padding: 8px 17px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+    .phone-header h3 { margin: 0; font-size: 23px; }
+    .phone-content { padding: 18px; }
+    .metric { padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .metric span, .metric strong { display: block; }
+    .metric span { color: var(--text-muted); font-size: 11px; font-weight: 700; }
+    .metric strong { margin: 5px 0; font-size: 29px; }
+    .metric small { color: var(--text-muted); }
+    .calendar-title { margin: 22px 0 10px; font-size: 14px; }
+    .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+    .calendar span { aspect-ratio: 1; min-width: 0; display: grid; place-items: center; border-radius: 4px; font-size: 12px; }
+    .calendar .weekday { aspect-ratio: auto; min-height: 26px; color: var(--text-muted); font-size: 10px; }
+    .calendar .follicular { background: var(--blue-100); color: var(--blue-700); }
+    .calendar .fertile { background: #f3edcf; color: #665713; }
+    .calendar .ovulation { background: var(--purple-100); color: var(--purple-700); border: 1px dashed var(--purple-700); }
+    .calendar .luteal { background: var(--warm-100); color: var(--warm-700); }
+    .calendar .next { background: var(--green-50); color: var(--green-600); border: 1px dashed var(--green-600); }
+    .mini-legend { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 12px 0 16px; color: var(--text-muted); font-size: 9px; }
+    .mini-legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .dot { width: 9px; height: 9px; border-radius: 2px; background: var(--dot); }
+    .phone-nav { min-height: 64px; margin-top: 18px; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); }
+    .phone-nav span { display: grid; place-items: center; color: var(--text-muted); font-size: 10px; }
+    .phone-nav .active { color: var(--nav-active); font-weight: 750; }
+
+    footer { margin-top: 46px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 12px; line-height: 1.6; }
+
+    @media (max-width: 900px) {
+      .intro, .showcase { grid-template-columns: 1fr; }
+      .swatch-grid, .phase-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .phone { max-width: 420px; margin: auto; }
+    }
+    @media (max-width: 560px) {
+      main { padding-top: 28px; }
+      .intro { gap: 24px; }
+      h1 { font-size: 34px; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 8px; }
+      .swatch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .phase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .theme-summary { grid-template-columns: 1fr; }
+      .summary-item { border-right: 0; border-bottom: 1px solid var(--border); }
+      .summary-item:last-child { border-bottom: 0; }
+      .topbar-inner { width: min(100% - 20px, 1180px); }
+      .brand span { display: none; }
+      .palette-option { width: 38px; padding: 0; font-size: 0; }
+      .palette-option::before { content: ""; width: 18px; height: 18px; display: inline-block; border-radius: 50%; background: var(--option-color); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark"><i data-lucide="calendar-heart"></i></div>
+        <div><strong>时光里 FlowTime</strong><span>Theme Preview v0.1</span></div>
+      </div>
+      <div class="topbar-actions">
+        <div class="palette-switch" aria-label="选择主题">
+          <button class="palette-option" style="--option-color:#d9efc9" data-palette-option="bean" aria-pressed="true">浅豆绿</button>
+          <button class="palette-option" style="--option-color:#f7eca8" data-palette-option="goose" aria-pressed="false">鹅黄</button>
+          <button class="palette-option" style="--option-color:#f6d2b4" data-palette-option="peach" aria-pressed="false">浅蜜桃橙</button>
+        </div>
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="切换到深色模式" title="切换明暗模式"><i data-lucide="moon"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <span class="eyebrow">FLOWTIME BRAND THEME</span>
+        <h1>安静、诚实、私密的时间工具</h1>
+        <p>三种品牌颜色分别构成三套独立主题，而不是同时作为品牌强调色出现。默认采用更安静、中性的浅豆绿；“已经 / 距离”等固定时间语义使用独立 Token。</p>
+      </div>
+      <div class="theme-summary" aria-label="主题概览">
+        <div class="summary-item"><strong>浅豆绿 · 默认</strong><span>安静 / 中性 / 长期耐看</span></div>
+        <div class="summary-item"><strong>鹅黄 · 备选</strong><span>明快 / 轻盈 / 提醒感较强</span></div>
+        <div class="summary-item"><strong>浅蜜桃橙 · 备选</strong><span>温暖 / 亲近 / 情感感较强</span></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>三套候选主题</h2><p>每次只启用一套主题。深色衍生值负责文字和交互对比，组件统一引用相同的 Semantic Token。</p></div>
+      <div class="swatch-grid">
+        <article class="swatch"><div class="swatch-color" style="--swatch:#d9efc9"></div><div class="swatch-meta"><strong>浅豆绿 / Bean</strong><code>#D9EFC9</code></div></article>
+        <article class="swatch"><div class="swatch-color" style="--swatch:#f7eca8"></div><div class="swatch-meta"><strong>鹅黄 / Goose</strong><code>#F7ECA8</code></div></article>
+        <article class="swatch"><div class="swatch-color" style="--swatch:#f6d2b4"></div><div class="swatch-meta"><strong>浅蜜桃橙 / Peach</strong><code>#F6D2B4</code></div></article>
+        <article class="swatch"><div class="swatch-color" style="--swatch:#171a1c"></div><div class="swatch-meta"><strong>深墨 / Ink</strong><code>#171A1C</code></div></article>
+        <article class="swatch"><div class="swatch-color" style="--swatch:#315b2a"></div><div class="swatch-meta"><strong>深豆绿 / Foreground</strong><code>#315B2A</code></div></article>
+        <article class="swatch"><div class="swatch-color" style="--swatch:#f7f8f8"></div><div class="swatch-meta"><strong>冷浅灰 / Surface</strong><code>#F7F8F8</code></div></article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>时间结果语义</h2><p>“已经”与“距离”不随品牌主题切换，也不用于健康预测；文字标签始终保留，颜色只帮助扫读。</p></div>
+      <div class="time-result-grid">
+        <div class="time-result elapsed"><span>已经</span><strong>1,084</strong><small>天</small></div>
+        <div class="time-result upcoming"><span>距离周年</span><strong>12</strong><small>天</small></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>健康状态色</h2><p>健康状态色属于业务语义，不随品牌主题切换。经期是用户事实；其余均为估算，且不能只依赖颜色传达语义。</p></div>
+      <div class="phase-grid">
+        <div class="phase fact"><strong>经期记录</strong><span>事实 / 实色</span></div>
+        <div class="phase follicular"><strong>卵泡期估算</strong><span>估算 / 浅蓝</span></div>
+        <div class="phase fertile"><strong>易孕窗口估算</strong><span>估算 / 浅黄</span></div>
+        <div class="phase ovulation"><strong>预测排卵范围</strong><span>估算 / 紫色虚线</span></div>
+        <div class="phase luteal"><strong>黄体期估算</strong><span>估算 / 暖灰</span></div>
+        <div class="phase next"><strong>下次经期估算</strong><span>估算 / 绿色虚线</span></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>全局组件与场景</h2><p>按钮、表单、通知、隐私提示和导航由所有模块共享；右侧月历仅作为其中一个业务示例。</p></div>
+      <div class="showcase">
+        <div class="component-stack">
+          <div class="component-row">
+            <strong>Buttons</strong>
+            <div class="button-row">
+              <button class="button primary"><i data-lucide="plus"></i>记录本次经期</button>
+              <button class="button secondary"><i data-lucide="calendar-days"></i>打开月历</button>
+              <button class="button danger"><i data-lucide="trash-2"></i>永久删除</button>
+              <button class="button" disabled>正在计算</button>
+            </div>
+          </div>
+          <div class="component-row">
+            <strong>Form</strong>
+            <div class="field"><label for="event-name">事件名称 *</label><input id="event-name" value="我们在一起" /><p>生日和周年默认按仅日期保存，不会因旅行换日。</p></div>
+          </div>
+          <div class="component-row">
+            <strong>Notices</strong>
+            <div class="notice">通知权限只在用户保存首个提醒后申请。</div>
+            <div class="notice sensitive">阶段结果是趋势估算，不能用于避孕、诊断或治疗。</div>
+            <div class="notice danger">永久删除后，相关预测和未来提醒将立即失效。</div>
+          </div>
+        </div>
+
+        <article class="phone" aria-label="关怀页面主题示例">
+          <div class="phone-status"><span>9:41</span><span>● Wi-Fi ▰</span></div>
+          <header class="phone-header"><h3>关怀</h3><i data-lucide="shield-check"></i></header>
+          <div class="phone-content">
+            <div class="metric"><span>下次经期开始范围 · 常规估算</span><strong>8 月 22–26 日</strong><small>基于最近 4 个完整有效周期</small></div>
+            <h4 class="calendar-title">周期月历</h4>
+            <div class="calendar" aria-label="周期阶段主题示例">
+              <span class="weekday">一</span><span class="weekday">二</span><span class="weekday">三</span><span class="weekday">四</span><span class="weekday">五</span><span class="weekday">六</span><span class="weekday">日</span>
+              <span class="follicular">1</span><span class="follicular">2</span><span class="follicular">3</span><span class="follicular">4</span><span class="follicular">5</span><span class="follicular">6</span><span class="follicular">7</span>
+              <span class="follicular">8</span><span class="fertile">9</span><span class="fertile">10</span><span class="fertile">11</span><span class="fertile">12</span><span class="ovulation">13</span><span class="ovulation">14</span>
+              <span class="luteal">15</span><span class="luteal">16</span><span class="luteal">17</span><span class="luteal">18</span><span class="luteal">19</span><span class="luteal">20</span><span class="luteal">21</span>
+              <span class="next">22</span><span class="next">23</span><span class="next">24</span><span class="next">25</span><span class="next">26</span><span>27</span><span>28</span>
+            </div>
+            <div class="mini-legend"><span><i class="dot" style="--dot:#e8eff7"></i>卵泡期</span><span><i class="dot" style="--dot:#f3edcf"></i>易孕窗口</span><span><i class="dot" style="--dot:#efe6f5; border:1px dashed #6a3f78"></i>预测排卵</span><span><i class="dot" style="--dot:#f2ece8"></i>黄体期</span><span><i class="dot" style="--dot:#e4f1ed; border:1px dashed #186a5a"></i>下次经期</span></div>
+            <div class="notice sensitive">除经期记录外均为估算，可能随新记录改变。</div>
+          </div>
+          <nav class="phone-nav" aria-label="主导航"><span>时光</span><span>生命</span><span class="active">关怀</span><span>我的</span></nav>
+        </article>
+      </div>
+    </section>
+
+    <footer>主题来源：<code>docs/ui-ux-design.md</code>。本页用于设计评审，示例日期不构成健康算法定义。</footer>
+  </main>
+
+  <script>
+    const root = document.documentElement;
+    const toggle = document.getElementById('theme-toggle');
+    const paletteOptions = document.querySelectorAll('[data-palette-option]');
+
+    function renderTheme(theme) {
+      root.dataset.theme = theme;
+      const dark = theme === 'dark';
+      toggle.setAttribute('aria-label', dark ? '切换到浅色模式' : '切换到深色模式');
+      toggle.innerHTML = `<i data-lucide="${dark ? 'sun' : 'moon'}"></i>`;
+      lucide.createIcons();
+    }
+
+    toggle.addEventListener('click', () => renderTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+    paletteOptions.forEach((option) => option.addEventListener('click', () => {
+      root.dataset.palette = option.dataset.paletteOption;
+      paletteOptions.forEach((item) => item.setAttribute('aria-pressed', String(item === option)));
+    }));
+    renderTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  </script>
+</body>
+</html>

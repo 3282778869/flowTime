@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>时光里 FlowTime - MVP Wireframe</title>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg: #eef1f3;
+      --surface: #ffffff;
+      --surface-2: #f7f8f8;
+      --ink: #171a1c;
+      --muted: #687076;
+      --line: #d9dee1;
+      --line-strong: #aeb7bc;
+      --accent: #315b2a;
+      --accent-soft: #d9efc9;
+      --info: #315f91;
+      --info-soft: #e8eff7;
+      --danger: #a13838;
+      --danger-soft: #f7eaea;
+      --time-canvas: #f6f3f7;
+      --time-card: #ffffff;
+      --time-brand: #a34a64;
+      --time-brand-soft: #fae8ed;
+      --time-elapsed: #5145a3;
+      --time-elapsed-soft: #efecff;
+      --time-upcoming: #884416;
+      --time-upcoming-soft: #ffe7cf;
+      --time-card-shadow: 0 12px 32px rgba(55, 42, 60, .075);
+      --shadow: 0 18px 55px rgba(25, 32, 36, .14);
+      --radius: 6px;
+      --radius-card: 22px;
+      --tap: 48px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      letter-spacing: 0;
+    }
+    button, input, select, textarea { font: inherit; }
+    button, [role="button"] { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(49, 91, 42, .32);
+      outline-offset: 2px;
+    }
+    .skip-link {
+      position: fixed; left: 16px; top: -80px; z-index: 100;
+      padding: 12px 16px; background: var(--ink); color: white; border-radius: 4px;
+    }
+    .skip-link:focus { top: 16px; }
+
+    .prototype-shell { min-height: 100vh; display: grid; grid-template-columns: 270px 1fr; }
+    .prototype-nav {
+      position: sticky; top: 0; height: 100vh; overflow: auto;
+      padding: 28px 22px; background: #202528; color: #f5f7f7;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      border: 1px solid #7b858a; border-radius: 50%; color: var(--accent-soft);
+    }
+    .brand h1 { margin: 0; font-size: 19px; font-weight: 700; }
+    .prototype-nav > p { margin: 0 0 28px 44px; color: #aeb7bc; font-size: 12px; }
+    .nav-group { margin-top: 24px; }
+    .nav-group-label { color: #899398; font-size: 11px; text-transform: uppercase; margin-bottom: 8px; }
+    .screen-link {
+      display: flex; align-items: center; width: 100%; min-height: 42px; gap: 10px;
+      border: 0; background: transparent; color: #dce1e3; padding: 8px 10px;
+      border-radius: 4px; text-align: left;
+    }
+    .screen-link:hover, .screen-link.active { background: #32393d; color: white; }
+    .screen-link.active { box-shadow: inset 3px 0 0 var(--accent-soft); }
+    .screen-link svg { width: 18px; height: 18px; flex: 0 0 auto; }
+    .prototype-note {
+      margin-top: 28px; padding-top: 20px; border-top: 1px solid #3b4347;
+      font-size: 12px; line-height: 1.6; color: #aeb7bc;
+    }
+
+    .stage { min-width: 0; padding: 30px; display: grid; place-items: center; }
+    .stage-inner { width: min(100%, 1180px); display: grid; grid-template-columns: minmax(390px, 430px) minmax(260px, 1fr); gap: 32px; align-items: center; }
+    .phone {
+      width: 100%; min-width: 0; height: min(860px, calc(100vh - 60px)); min-height: 680px;
+      background: var(--surface); border: 1px solid #a9b1b5; border-radius: 30px;
+      box-shadow: var(--shadow); overflow: hidden; position: relative;
+      display: grid; grid-template-rows: 28px 1fr;
+    }
+    .status-bar {
+      padding: 8px 18px 0; display: flex; justify-content: space-between; align-items: flex-start;
+      font-size: 11px; font-weight: 650; background: var(--surface);
+    }
+    .status-icons { display: flex; gap: 7px; }
+    .app-frame { min-width: 0; min-height: 0; display: grid; grid-template-rows: 1fr 78px; background: var(--time-canvas); }
+    .app-frame.no-tabs { grid-template-rows: 1fr; }
+    .screen { min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; background: var(--surface); }
+    .screen[hidden] { display: none; }
+    .screen-content { min-width: 0; min-height: 100%; padding: 0 18px 34px; }
+    .screen-header {
+      position: sticky; top: 0; z-index: 5; min-height: 58px; margin: 0 -18px 18px;
+      padding: 8px 14px; display: grid; grid-template-columns: 48px 1fr 48px;
+      align-items: center; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line);
+    }
+    .screen-header.root { grid-template-columns: 1fr auto; padding-left: 18px; }
+    .screen-header h2 { margin: 0; font-size: 18px; text-align: center; }
+    .screen-header.root h2 { text-align: left; font-size: 24px; }
+    .icon-btn {
+      width: var(--tap); height: var(--tap); display: grid; place-items: center;
+      border: 0; border-radius: 50%; color: var(--ink); background: transparent;
+    }
+    .icon-btn:hover { background: var(--surface-2); }
+    .icon-btn svg { width: 22px; height: 22px; }
+    .header-action { color: var(--accent); font-weight: 700; border: 0; background: none; min-height: var(--tap); }
+
+    .bottom-tabs {
+      z-index: 20; margin: 0 10px 10px; display: grid; grid-template-columns: repeat(4, 1fr);
+      border: 1px solid rgba(104,112,118,.14); border-radius: 25px;
+      background: rgba(255,255,255,.96); box-shadow: 0 10px 28px rgba(42,34,48,.10);
+      padding: 3px 5px max(3px, env(safe-area-inset-bottom)); position: relative;
+    }
+    .tab-btn {
+      min-height: 58px; border: 0; border-radius: 21px; background: transparent; color: var(--muted);
+      display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 11px;
+    }
+    .tab-btn svg { width: 22px; height: 22px; }
+    .tab-btn.active { color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 42%, white); font-weight: 800; }
+    .tab-btn[data-tab="time"].active { color: var(--time-brand); background: var(--time-brand-soft); }
+    .phone:has(.screen[data-screen="time"]:not([hidden])) .status-bar { background: var(--time-canvas); }
+
+    h3 { margin: 22px 0 10px; font-size: 15px; }
+    p { line-height: 1.55; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .eyebrow { color: var(--muted); font-size: 12px; font-weight: 700; }
+    .section-title { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 10px; }
+    .section-title h3 { margin: 0; }
+    .text-btn { border: 0; background: none; color: var(--accent); padding: 8px 0; font-weight: 650; }
+
+    .button {
+      min-height: var(--tap); border: 1px solid var(--ink); border-radius: var(--radius);
+      background: var(--ink); color: white; padding: 12px 16px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .button:hover { opacity: .9; }
+    .button.secondary { background: white; color: var(--ink); border-color: var(--line-strong); }
+    .button.ghost { background: transparent; color: var(--ink); border-color: transparent; }
+    .button.danger { background: var(--danger); border-color: var(--danger); }
+    .button.full { width: 100%; }
+    .button svg { width: 19px; height: 19px; }
+    .button-row { display: flex; gap: 10px; margin-top: 18px; }
+    .button-row > * { flex: 1; }
+    .fab {
+      position: sticky; float: right; bottom: 18px; width: 54px; height: 54px;
+      border: 0; border-radius: 50%; background: var(--ink); color: white;
+      display: grid; place-items: center; box-shadow: 0 8px 20px rgba(0,0,0,.2);
+    }
+    .fab svg { width: 24px; height: 24px; }
+
+    .notice {
+      padding: 12px 14px; border-left: 3px solid var(--info); background: var(--info-soft);
+      font-size: 13px; line-height: 1.5; margin: 12px 0;
+    }
+    .notice.sensitive { border-color: var(--accent); background: var(--accent-soft); }
+    .notice.danger { border-color: var(--danger); background: var(--danger-soft); }
+
+    .hero-metric { padding: 22px 0 18px; border-bottom: 1px solid var(--line); }
+    .hero-metric strong { display: block; font-size: 38px; line-height: 1.1; margin: 5px 0; }
+    .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: var(--radius); }
+    .metric { padding: 12px 10px; text-align: center; border-right: 1px solid var(--line); }
+    .metric:last-child { border-right: 0; }
+    .metric strong { display: block; font-size: 18px; }
+    .metric span { color: var(--muted); font-size: 11px; }
+    .focus-block { padding: 20px 0; border-bottom: 1px solid var(--line); }
+    .focus-block strong { display: block; margin: 5px 0; font-size: 32px; line-height: 1.15; }
+    .focus-block .button { margin-top: 16px; }
+
+    /* T-01 · 柔光时光簿：最近一件完整展开，其余事件收紧为可扫读目录 */
+    .screen[data-screen="time"] { position: relative; background: var(--time-canvas); }
+    .screen[data-screen="time"] .screen-content { padding: 0 15px 42px; }
+    .key-time-hero {
+      min-height: 116px; padding: 20px 1px 14px; display: flex; align-items: flex-end;
+      justify-content: space-between; gap: 16px;
+    }
+    .key-time-heading h2 { margin: 0; font-size: 34px; line-height: 1; letter-spacing: -.045em; }
+    .key-time-heading .today-label {
+      display: block; margin-top: 9px; color: var(--muted); font-size: 12px; font-weight: 650;
+    }
+    .key-time-actions { display: flex; align-items: center; gap: 9px; position: relative; }
+    .time-icon-action {
+      width: 46px; height: 46px; display: grid; place-items: center; color: var(--muted);
+      border: 1px solid rgba(104,112,118,.12); border-radius: 50%; background: rgba(255,255,255,.88);
+    }
+    .time-icon-action:hover { color: var(--time-brand); background: var(--time-brand-soft); }
+    .time-icon-action svg { width: 19px; height: 19px; }
+    .key-time-add { color: white; border-color: var(--time-brand); background: var(--time-brand); box-shadow: 0 8px 18px rgba(163,74,100,.22); }
+    .key-time-overview {
+      min-height: 49px; padding: 0 2px 9px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; position: relative;
+    }
+    .key-time-overview-copy { display: flex; align-items: baseline; gap: 8px; }
+    .key-time-overview-copy strong { font-size: 15px; }
+    .key-time-overview-copy span { color: var(--muted); font-size: 11px; }
+    .key-time-filter {
+      min-height: 44px; padding: 0 3px 0 11px; display: inline-flex; align-items: center;
+      gap: 6px; color: var(--muted); border: 0; background: transparent; font-size: 12px; font-weight: 750;
+    }
+    .key-time-filter:hover { color: var(--time-brand); }
+    .key-time-filter svg { width: 16px; height: 16px; }
+    .key-time-filter .filter-count {
+      min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center;
+      color: white; background: var(--time-brand); border-radius: 99px; font-size: 9px;
+    }
+    .key-time-filter .filter-count[hidden] { display: none; }
+    .key-time-card {
+      overflow: hidden; background: var(--time-card); border: 1px solid rgba(104,112,118,.09);
+      border-radius: 24px; box-shadow: var(--time-card-shadow);
+    }
+    .key-time-row {
+      width: 100%; min-height: 91px; padding: 14px 16px; display: grid;
+      grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; color: var(--ink);
+      background: transparent; border: 0; border-bottom: 1px solid var(--line); text-align: left;
+      position: relative;
+    }
+    .key-time-row:last-child { border-bottom: 0; }
+    .key-time-row:hover { background: var(--surface-2); }
+    .key-time-row.featured {
+      min-height: 178px; padding: 17px 16px 16px; grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto; align-items: start; row-gap: 13px; background: white;
+    }
+    .key-time-row.featured::before {
+      content: ""; position: absolute; left: 0; top: 21px; bottom: 21px; width: 3px;
+      border-radius: 0 4px 4px 0; background: var(--time-brand);
+    }
+    .key-time-row.compact { grid-template-rows: auto auto; align-items: end; row-gap: 6px; }
+    .key-time-row.compact .memory-row-head { grid-column: 1 / -1; }
+    .key-time-row.compact .memory-date { grid-column: 1; }
+    .key-time-row.compact .compact-countdown { grid-column: 2; }
+    .memory-row-head {
+      min-width: 0; min-height: 34px; display: flex;
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .featured .memory-row-head { grid-column: 1; }
+    .memory-identity { min-width: 0; display: flex; align-items: center; gap: 9px; }
+    .event-mark {
+      width: 34px; height: 34px; flex: 0 0 auto; display: grid; place-items: center;
+      color: var(--time-brand); background: var(--time-brand-soft); border-radius: 50%;
+    }
+    .event-mark svg { width: 17px; height: 17px; }
+    .event-mark.birthday, .event-mark.travel, .event-mark.home, .event-mark.life {
+      color: var(--time-brand); background: var(--time-brand-soft);
+    }
+    .memory-title { min-width: 0; display: flex; align-items: center; gap: 6px; }
+    .memory-title strong { overflow: hidden; font-size: 15px; line-height: 1.25; font-weight: 720; white-space: nowrap; text-overflow: ellipsis; }
+    .nearest-badge {
+      flex: 0 0 auto; padding: 3px 7px; color: var(--time-brand); background: var(--time-brand-soft);
+      border-radius: 99px; font-size: 9px; font-weight: 800;
+    }
+    .memory-kind {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px;
+      color: var(--muted); font-size: 11px; font-weight: 700;
+    }
+    .memory-kind .chevron { width: 15px; height: 15px; color: var(--line-strong); }
+    .memory-date { min-width: 0; padding-left: 43px; align-self: center; }
+    .memory-date time, .memory-date small { display: block; }
+    .memory-date time { font-size: 16px; line-height: 1.2; font-weight: 680; font-variant-numeric: tabular-nums; }
+    .memory-date small {
+      margin-top: 5px; overflow: hidden; color: var(--muted); font-size: 10.5px;
+      line-height: 1.35; white-space: nowrap; text-overflow: ellipsis;
+    }
+    .featured .memory-date { padding-left: 43px; }
+    .time-metrics {
+      min-width: 0; padding-left: 43px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px; position: relative;
+    }
+    .time-metric {
+      min-width: 0; min-height: 62px; padding: 9px 11px; display: grid;
+      grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-items: end;
+      border-radius: 12px; text-align: left;
+    }
+    .time-metric.elapsed { color: var(--time-elapsed); background: var(--time-elapsed-soft); }
+    .time-metric.upcoming { color: var(--time-upcoming); background: var(--time-upcoming-soft); }
+    .time-metric span { grid-column: 1 / -1; align-self: start; font-size: 9px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+    .time-metric strong { margin-top: 4px; font-size: 22px; line-height: 1; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+    .time-metric.elapsed strong { font-size: 20px; letter-spacing: -.04em; }
+    .time-metric small { padding-bottom: 1px; font-size: 9px; font-weight: 800; }
+    .compact-countdown {
+      min-width: 66px; display: grid; grid-template-columns: auto auto; align-items: baseline;
+      justify-content: end; column-gap: 3px; color: var(--time-upcoming); text-align: right; position: relative;
+    }
+    .compact-countdown span { grid-column: 1 / -1; color: var(--muted); font-size: 9px; font-weight: 700; }
+    .compact-countdown strong { font-size: 23px; line-height: 1; font-variant-numeric: tabular-nums; }
+    .compact-countdown small { font-size: 10px; font-weight: 750; }
+    .ledger-subhead {
+      min-height: 35px; padding: 10px 16px 7px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; color: var(--muted); background: #fbfafb;
+      border-bottom: 1px solid var(--line); font-size: 9px; position: relative;
+    }
+    .ledger-subhead strong { color: var(--ink); font-size: 10px; }
+    .key-time-row.is-life { min-height: 88px; background: #fbfafb; }
+    .key-time-row.is-life .compact-countdown { color: var(--time-elapsed); }
+
+    .calendar-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .calendar-toolbar strong { font-size: 17px; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+    .weekday { min-height: 30px; display: grid; place-items: center; color: var(--muted); font-size: 11px; }
+    .day {
+      aspect-ratio: 1; min-width: 0; border: 1px solid transparent; border-radius: 50%;
+      background: transparent; position: relative; display: grid; place-items: center; color: var(--ink);
+    }
+    .day:hover { border-color: var(--line-strong); }
+    .day.dim { color: #b1b8bc; }
+    .day.today { background: var(--ink); color: white; }
+    .day.selected { border-color: var(--accent); color: var(--accent); font-weight: 800; }
+    .day.has-event::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); position: absolute; bottom: 3px; }
+    .day.today.has-event::after { background: white; }
+    .day.cycle-fact { background: var(--accent); color: white; border-radius: 4px; }
+    .day.cycle-predicted { background: var(--accent-soft); color: var(--accent); border: 1px dashed var(--accent); border-radius: 4px; }
+    .day.phase-follicular { background: #e8eff7; color: #315f91; border-radius: 4px; }
+    .day.phase-fertile { background: #f3edcf; color: #665713; border-radius: 4px; }
+    .day.phase-ovulation { background: #efe6f5; color: #6a3f78; border: 1px dashed #6a3f78; border-radius: 4px; }
+    .day.phase-luteal { background: #f2ece8; color: #704d39; border-radius: 4px; }
+    .calendar-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0 18px; color: var(--muted); font-size: 11px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 14px; height: 14px; border-radius: 3px; background: var(--accent); }
+    .legend-swatch.predicted { background: var(--accent-soft); border: 1px dashed var(--accent); }
+    .legend-swatch.follicular { background: #e8eff7; }
+    .legend-swatch.fertile { background: #f3edcf; }
+    .legend-swatch.ovulation { background: #efe6f5; border: 1px dashed #6a3f78; }
+    .legend-swatch.luteal { background: #f2ece8; }
+
+    .list { border-top: 1px solid var(--line); }
+    .list-item {
+      width: 100%; min-height: 64px; padding: 12px 4px; border: 0; border-bottom: 1px solid var(--line);
+      background: white; color: var(--ink); display: grid; grid-template-columns: auto 1fr auto;
+      align-items: center; gap: 12px; text-align: left;
+    }
+    .list-item:hover { background: var(--surface-2); }
+    .list-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); color: var(--muted); }
+    .list-icon svg { width: 19px; height: 19px; }
+    .list-main strong, .list-main span { display: block; }
+    .list-main span { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .chevron { color: var(--line-strong); width: 18px; }
+    .date-box { width: 42px; text-align: center; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+    .date-box span { display: block; font-size: 10px; background: var(--surface-2); padding: 2px; }
+    .date-box strong { display: block; font-size: 17px; padding: 4px 0; }
+
+    .form-group { margin-bottom: 18px; }
+    .form-group label, fieldset legend { display: block; font-size: 13px; font-weight: 700; margin-bottom: 7px; }
+    input, select, textarea {
+      width: 100%; min-height: var(--tap); border: 1px solid var(--line-strong); border-radius: var(--radius);
+      padding: 11px 12px; background: white; color: var(--ink);
+    }
+    textarea { min-height: 86px; resize: vertical; }
+    .helper { color: var(--muted); font-size: 11px; margin: 6px 0 0; }
+    fieldset { padding: 0; margin: 0 0 18px; border: 0; }
+    .segmented { display: grid; grid-template-columns: repeat(2, 1fr); border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; }
+    .segmented.three { grid-template-columns: repeat(3, 1fr); }
+    .segment { min-height: 44px; border: 0; border-right: 1px solid var(--line-strong); background: white; }
+    .segment { min-width: 0; white-space: normal; }
+    .segment:last-child { border-right: 0; }
+    .segment.active { background: var(--ink); color: white; }
+    .check-row { display: flex; align-items: flex-start; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .check-row input { width: 20px; min-height: 20px; margin-top: 1px; }
+    .check-row label { flex: 1; line-height: 1.4; }
+    .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .switch {
+      width: 46px; height: 26px; border: 0; border-radius: 13px; padding: 3px; background: #c5cbce;
+      display: flex; justify-content: flex-start;
+    }
+    .switch::after { content: ""; width: 20px; height: 20px; border-radius: 50%; background: white; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+    .switch.on { background: var(--accent); justify-content: flex-end; }
+
+    .progress-track { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+    .progress-track span { display: block; width: 68%; height: 100%; background: var(--accent); }
+    .timeline { border-left: 1px solid var(--line-strong); margin-left: 8px; padding-left: 20px; }
+    .timeline-item { position: relative; padding: 0 0 20px; }
+    .timeline-item::before { content: ""; position: absolute; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--accent); background: white; left: -26px; top: 4px; }
+    .timeline-item strong, .timeline-item span { display: block; }
+    .timeline-item span { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .range-bar { position: relative; height: 54px; margin: 20px 4px; }
+    .range-line { position: absolute; left: 0; right: 0; top: 20px; height: 4px; background: var(--line); }
+    .range-fill { position: absolute; left: 28%; right: 18%; top: 17px; height: 10px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 5px; }
+    .range-label { position: absolute; top: 33px; color: var(--muted); font-size: 10px; transform: translateX(-50%); }
+
+    .annotation-panel { align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+    .annotation-panel h2 { font-size: 24px; margin: 0 0 8px; }
+    .annotation-panel > p { color: var(--muted); margin: 0 0 22px; max-width: 46ch; }
+    .annotation-label { margin-bottom: 9px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+    .annotation-list { border-top: 1px solid var(--line-strong); }
+    .annotation { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .annotation b { width: 24px; height: 24px; display: grid; place-items: center; color: white; background: #202528; border-radius: 50%; font-size: 11px; }
+    .annotation strong { font-size: 13px; }
+    .annotation p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .prototype-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+    .tag { padding: 5px 8px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--muted); font-size: 11px; background: rgba(255,255,255,.55); }
+    .prototype-pin {
+      width: 25px; height: 25px; display: grid; place-items: center; position: absolute; z-index: 12;
+      color: white; background: #202528; border: 2px solid white; border-radius: 50%;
+      box-shadow: 0 4px 12px rgba(23,26,28,.24); font-size: 10px; font-weight: 850;
+      pointer-events: none;
+    }
+    .pin-1 { left: -8px; top: -8px; }
+    .pin-2 { left: -8px; top: -9px; }
+    .pin-3 { left: 2px; top: 5px; }
+    .pin-4 { right: -11px; bottom: -10px; }
+    .pin-5 { right: -14px; top: -9px; }
+    .pin-6 { right: 10px; top: -12px; }
+
+    .modal-layer { position: absolute; inset: 28px 0 0; z-index: 50; display: none; align-items: flex-end; background: rgba(23,26,28,.48); }
+    .modal-layer.open { display: flex; }
+    .sheet { width: 100%; max-height: 82%; overflow: auto; background: white; border-radius: 10px 10px 0 0; padding: 10px 18px 28px; }
+    .sheet-handle { width: 38px; height: 4px; background: var(--line-strong); border-radius: 2px; margin: 0 auto 16px; }
+    .sheet-header { display: flex; align-items: center; justify-content: space-between; }
+    .sheet-header h3 { font-size: 18px; margin: 6px 0 16px; }
+
+    .toast {
+      position: absolute; z-index: 80; left: 18px; right: 18px; bottom: 82px;
+      padding: 12px 14px; background: var(--ink); color: white; border-radius: var(--radius);
+      font-size: 13px; opacity: 0; transform: translateY(12px); pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .empty { min-height: 360px; display: grid; place-items: center; text-align: center; padding: 24px; }
+    .empty-icon { width: 64px; height: 64px; display: grid; place-items: center; border: 1px dashed var(--line-strong); border-radius: 50%; margin: 0 auto 18px; color: var(--muted); }
+    .empty-icon svg { width: 28px; height: 28px; }
+    .empty h3 { font-size: 18px; margin: 0 0 8px; }
+    .empty p { color: var(--muted); margin: 0 0 20px; }
+    .danger-zone { margin-top: 28px; padding-top: 8px; border-top: 1px solid var(--danger); }
+    .danger-zone h3 { color: var(--danger); }
+
+    @media (max-width: 900px) {
+      html, body { width: 100%; overflow-x: hidden; }
+      .prototype-shell { display: block; }
+      .prototype-nav, .annotation-panel { display: none; }
+      .stage { width: 100vw; max-width: 100vw; padding: 0; display: block; overflow: hidden; }
+      .stage-inner { display: block; width: 100vw; max-width: 100vw; }
+      .phone { width: 100vw; max-width: 100vw; height: 100dvh; min-height: 620px; border: 0; border-radius: 0; box-shadow: none; }
+      .app-frame, .screen, .screen-content { max-width: 100vw; }
+      .prototype-pin { display: none; }
+    }
+    @media (min-width: 481px) and (max-width: 900px) {
+      .stage { min-height: 100dvh; padding: 24px; display: grid; place-items: center; }
+      .stage-inner { width: 430px; max-width: 100%; }
+      .phone {
+        width: 430px; max-width: 100%; height: min(860px, calc(100dvh - 48px));
+        border: 1px solid var(--line-strong); border-radius: 30px; box-shadow: var(--shadow);
+      }
+    }
+    @media (max-width: 340px) {
+      .screen[data-screen="time"] .screen-content { padding-inline: 12px; }
+      .key-time-hero { min-height: 108px; padding-top: 14px; }
+      .key-time-heading h2 { font-size: 31px; }
+      .time-icon-action { width: 44px; height: 44px; }
+      .key-time-row { padding-inline: 12px; column-gap: 8px; }
+      .key-time-row.featured { min-height: 172px; padding-inline: 12px; }
+      .time-metrics { padding-left: 41px; gap: 6px; }
+      .time-metric { min-height: 58px; padding-inline: 8px; }
+      .memory-date { padding-left: 41px; }
+      .memory-kind { font-size: 10px; }
+    }
+    @media (max-height: 740px) and (min-width: 901px) {
+      .stage { padding: 16px; }
+      .phone { height: calc(100vh - 32px); min-height: 600px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#prototype-main">跳到原型</a>
+  <div class="prototype-shell">
+    <aside class="prototype-nav" aria-label="原型页面目录">
+      <div class="brand">
+        <div class="brand-mark"><i data-lucide="calendar-heart"></i></div>
+        <h1>时光里 FlowTime</h1>
+      </div>
+      <p>MVP Alpha / Wireframe v0.5</p>
+
+      <div class="nav-group">
+        <div class="nav-group-label">核心路径</div>
+        <button class="screen-link active" data-go="time"><i data-lucide="sparkles"></i>关键时间首页</button>
+        <button class="screen-link" data-go="time-calendar"><i data-lucide="calendar-days"></i>时光月历</button>
+        <button class="screen-link" data-go="event-detail"><i data-lucide="bookmark"></i>事件详情</button>
+        <button class="screen-link" data-go="event-form"><i data-lucide="square-pen"></i>创建事件</button>
+        <button class="screen-link" data-go="reminders"><i data-lucide="bell"></i>提醒设置</button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">核心模块</div>
+        <button class="screen-link" data-go="life"><i data-lucide="activity"></i>生命计时</button>
+        <button class="screen-link" data-go="care-intro"><i data-lucide="shield-check"></i>开启关怀</button>
+        <button class="screen-link" data-go="care"><i data-lucide="heart-pulse"></i>关怀首页</button>
+        <button class="screen-link" data-go="care-record"><i data-lucide="notebook-pen"></i>记录周期</button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-label">数据权利</div>
+        <button class="screen-link" data-go="me"><i data-lucide="user-round"></i>我的</button>
+        <button class="screen-link" data-go="data"><i data-lucide="database"></i>数据与备份</button>
+        <button class="screen-link" data-go="backup"><i data-lucide="archive"></i>创建备份</button>
+        <button class="screen-link" data-go="delete"><i data-lucide="trash-2"></i>删除数据</button>
+      </div>
+      <div class="prototype-note">点击左侧目录或手机内控件切换页面。v0.5 用于验证“无搜索的首页能否先回答下一件重要事，并让后续日期保持轻松扫读”。</div>
+    </aside>
+
+    <main class="stage" id="prototype-main">
+      <div class="stage-inner">
+        <section class="phone" aria-label="FlowTime 手机页面原型">
+          <div class="status-bar"><span>9:41</span><span class="status-icons">●  Wi-Fi  ▰</span></div>
+          <div class="app-frame" id="app-frame">
+            <div class="screen" data-screen="time">
+              <div class="screen-content">
+                <header class="key-time-hero">
+                  <div class="key-time-heading"><h2>时光</h2><span class="today-label">今天 · 8 月 16 日</span></div>
+                  <div class="key-time-actions" role="group" aria-label="时光首页快捷操作">
+                    <button class="time-icon-action" data-go="time-calendar" aria-label="打开时光月历"><i data-lucide="calendar-days"></i></button>
+                    <button class="time-icon-action key-time-add" data-go="event-form" aria-label="添加重要日期"><i data-lucide="plus"></i></button>
+                    <span class="prototype-pin pin-1" aria-hidden="true">1</span>
+                  </div>
+                </header>
+                <div class="key-time-overview">
+                  <div class="key-time-overview-copy"><strong>接下来</strong><span>4 个重要时刻</span></div>
+                  <button class="key-time-filter" data-modal="event-filter" aria-label="筛选重要日期"><i data-lucide="sliders-horizontal"></i><span>筛选</span><b class="filter-count" hidden>0</b></button>
+                  <span class="prototype-pin pin-2" aria-hidden="true">2</span>
+                </div>
+                <div class="key-time-card">
+                  <button class="key-time-row featured" data-go="event-detail" aria-label="我们在一起，已经 1084 天，距离周年还有 12 天，查看详情">
+                    <span class="memory-row-head"><span class="memory-identity"><span class="event-mark"><i data-lucide="heart"></i></span><span class="memory-title"><strong>我们在一起</strong><span class="nearest-badge">下一件</span></span></span><span class="memory-kind">纪念日<i class="chevron" data-lucide="chevron-right"></i></span></span>
+                    <span class="memory-date"><time datetime="2023-08-28">8 月 28 日</time><small>始于 2023 年 · 每年重复 · 已设提醒</small></span>
+                    <span class="time-metrics"><span class="time-metric elapsed"><span>已经相伴</span><strong>1,084</strong><small>天</small></span><span class="time-metric upcoming"><span>距离周年</span><strong>12</strong><small>天</small></span><span class="prototype-pin pin-4" aria-hidden="true">4</span></span>
+                    <span class="prototype-pin pin-3" aria-hidden="true">3</span>
+                  </button>
+                  <button class="key-time-row compact" data-go="event-detail" aria-label="妈妈的生日，距离生日还有 21 天，查看详情">
+                    <span class="memory-row-head"><span class="memory-identity"><span class="event-mark birthday"><i data-lucide="cake-slice"></i></span><span class="memory-title"><strong>妈妈的生日</strong></span></span><span class="memory-kind">生日<i class="chevron" data-lucide="chevron-right"></i></span></span>
+                    <span class="memory-date"><time datetime="1968-09-06">9 月 6 日</time><small>每年重复 · 当天 09:00 提醒</small></span>
+                    <span class="compact-countdown"><span>还有</span><strong>21</strong><small>天</small><span class="prototype-pin pin-5" aria-hidden="true">5</span></span>
+                  </button>
+                  <button class="key-time-row compact" data-go="event-detail" aria-label="搬进新家的那天，距离周年还有 45 天，查看详情">
+                    <span class="memory-row-head"><span class="memory-identity"><span class="event-mark home"><i data-lucide="house"></i></span><span class="memory-title"><strong>搬进新家的那天</strong></span></span><span class="memory-kind">重要日期<i class="chevron" data-lucide="chevron-right"></i></span></span>
+                    <span class="memory-date"><time datetime="2022-09-30">9 月 30 日</time><small>每年重复 · 未设置提醒</small></span>
+                    <span class="compact-countdown"><span>还有</span><strong>45</strong><small>天</small></span>
+                  </button>
+                  <button class="key-time-row compact" data-go="event-detail" aria-label="第一次旅行，距离周年还有 46 天，查看详情">
+                    <span class="memory-row-head"><span class="memory-identity"><span class="event-mark travel"><i data-lucide="map-pin"></i></span><span class="memory-title"><strong>第一次旅行</strong></span></span><span class="memory-kind">纪念日<i class="chevron" data-lucide="chevron-right"></i></span></span>
+                    <span class="memory-date"><time datetime="2024-10-01">10 月 1 日</time><small>每年重复 · 未设置提醒</small></span>
+                    <span class="compact-countdown"><span>还有</span><strong>46</strong><small>天</small></span>
+                  </button>
+                  <div class="ledger-subhead"><strong>人生节点</strong><span>来自你的生命资料</span></div>
+                  <button class="key-time-row compact is-life" data-go="life" aria-label="第 11000 天，距离节点还有 650 天，查看生命页">
+                    <span class="memory-row-head"><span class="memory-identity"><span class="event-mark life"><i data-lucide="sprout"></i></span><span class="memory-title"><strong>第 11,000 天</strong></span></span><span class="memory-kind">人生节点<i class="chevron" data-lucide="chevron-right"></i></span></span>
+                    <span class="memory-date"><time datetime="2028-05-27">2028 年 5 月 27 日</time><small>仅日期精度</small></span>
+                    <span class="compact-countdown"><span>距离节点</span><strong>650</strong><small>天</small></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="screen" data-screen="time-calendar" hidden>
+              <div class="screen-content">
+                <header class="screen-header"><button class="icon-btn" data-back aria-label="返回"><i data-lucide="chevron-left"></i></button><h2>时光月历</h2><button class="icon-btn" data-modal="search-filter" aria-label="搜索与筛选重要日期"><i data-lucide="sliders-horizontal"></i></button></header>
+                <div class="calendar-toolbar"><button class="icon-btn" aria-label="上个月"><i data-lucide="chevron-left"></i></button><strong>2026 年 8 月</strong><button class="icon-btn" aria-label="下个月"><i data-lucide="chevron-right"></i></button></div>
+                <div class="calendar-grid" aria-label="2026 年 8 月日历"><div class="weekday">一</div><div class="weekday">二</div><div class="weekday">三</div><div class="weekday">四</div><div class="weekday">五</div><div class="weekday">六</div><div class="weekday">日</div><button class="day dim">27</button><button class="day dim">28</button><button class="day dim">29</button><button class="day dim">30</button><button class="day dim">31</button><button class="day">1</button><button class="day">2</button><button class="day">3</button><button class="day">4</button><button class="day">5</button><button class="day">6</button><button class="day">7</button><button class="day">8</button><button class="day">9</button><button class="day has-event">10</button><button class="day">11</button><button class="day">12</button><button class="day">13</button><button class="day">14</button><button class="day">15</button><button class="day today has-event">16</button><button class="day">17</button><button class="day">18</button><button class="day">19</button><button class="day has-event">20</button><button class="day">21</button><button class="day">22</button><button class="day">23</button><button class="day">24</button><button class="day">25</button><button class="day">26</button><button class="day">27</button><button class="day">28</button><button class="day">29</button><button class="day">30</button><button class="day">31</button><button class="day dim">1</button><button class="day dim">2</button><button class="day dim">3</button><button class="day dim">4</button><button class="day dim">5</button><button class="day dim">6</button></div>
+                <div class="section-title"><h3>8 月 16 日</h3><button class="text-btn" data-go="event-form">添加</button></div><div class="list"><button class="list-item" data-go="event-detail"><div class="date-box"><span>周年</span><strong>16</strong></div><div class="list-main"><strong>我们在一起</strong><span>第 520 天 · 距 2 周年还有 211 天</span></div><i class="chevron" data-lucide="chevron-right"></i></button></div><button class="fab" data-go="event-form" aria-label="添加重要日期"><i data-lucide="plus"></i></button>
+              </div>
+            </div>
+
+            <div class="screen" data-screen="event-detail" hidden>
+              <div class="screen-content">
+                <header class="screen-header"><button class="icon-btn" data-back aria-label="返回"><i data-lucide="chevron-left"></i></button><h2>事件详情</h2><button class="icon-btn" data-go="event-form" aria-label="编辑"><i data-lucide="square-pen"></i></button></header>
+                <div class="hero-metric"><span class="eyebrow">关系纪念 · 每年重复</span><strong>520 天</strong><span class="muted">我们在一起的第 520 天</span></div>
+                <div class="metric-grid">
+                  <div class="metric"><strong>211</strong><span>距 2 周年</span></div>
+                  <div class="metric"><strong>20</strong><span>距下个 520</span></div>
+                  <div class="metric"><strong>2</strong><span>下次序号</span></div>
+                </div>
+                <h3>下一次发生</h3>
+                <div class="list">
+                  <div class="list-item"><div class="list-icon"><i data-lucide="calendar-check"></i></div><div class="list-main"><strong>2027 年 3 月 15 日</strong><span>第 2 个周年 · floating_date</span></div></div>
+                </div>
+                <h3>提醒</h3>
+                <button class="list-item" data-go="reminders"><div class="list-icon"><i data-lucide="bell-ring"></i></div><div class="list-main"><strong>提前 7 天 · 09:00</strong><span>锁屏显示中性文案</span></div><i class="chevron" data-lucide="chevron-right"></i></button>
+                <h3>即将到来的里程碑</h3>
+                <div class="timeline">
+                  <div class="timeline-item"><strong>第 600 天</strong><span>2026 年 11 月 4 日 · 还有 80 天</span></div>
+                  <div class="timeline-item"><strong>第 2 个 520</strong><span>2027 年 5 月 20 日</span></div>
+                  <div class="timeline-item"><strong>第 1000 天</strong><span>2027 年 12 月 9 日</span></div>
+                </div>
+                <div class="button-row"><button class="button secondary" data-modal="share"><i data-lucide="share-2"></i>分享</button><button class="button secondary" data-go="event-form"><i data-lucide="square-pen"></i>编辑</button></div>
+              </div>
+            </div>
+
+            <div class="screen" data-screen="event-form" hidden>
+              <div class="screen-content">
+                <header class="screen-header"><button class="icon-btn" data-back aria-label="取消"><i data-lucide="x"></i></button><h2>添加重要日期</h2><button class="header-action" id="save-event">保存</button></header>
+                <form id="event-form">
+                  <div class="form-group"><label for="event-name">事件名称 *</label><input id="event-name" required value="我们在一起" /></div>
+                  <div class="form-group"><label for="event-type">事件类型</label><select id="event-type"><option>关系纪念</option><option>生日</option><option>自定义日期</option><option>一次性事件</option></select></div>
+                  <fieldset><legend>时间类型</legend><div class="segmented"><button type="button" class="segment active">仅日期</button><button type="button" class="segment">具体时间</button></div><p class="helper">仅日期不会因旅行或时区变化而换日。</p></fieldset>
+                  <div class="form-group"><label for="event-date">日期 *</label><input id="event-date" type="date" value="2025-03-15" required /></div>
+                  <div class="form-group"><label for="repeat">重复</label><select id="repeat"><option>每年</option><option>不重复</option></select></div>
+                  <div class="switch-row"><div><strong>提醒我</strong><div class="helper">保存后再申请系统通知权限</div></div><button type="button" class="switch on" aria-label="提醒已开启" aria-pressed="true"></button></div>
+                  <div class="form-group" style="margin-top:18px"><label for="advance">提醒时间</label><select id="advance"><option>提前 7 天 · 09:00</option><option>当天 · 09:00</option><option>提前 1 天 · 09:00</option><option>提前 30 天 · 09:00</option></select></div>
+                  <div class="notice">下一次：2027 年 3 月 15 日。保存后会计算周年、正倒数和里程碑。</div>
+                </form>
+              </div>
+            </div>
+
+            <div class="screen" data-screen="reminders" hidden>
+              <div class="screen-content">
+                <header class="screen-header"><button class="icon-btn" data-back aria-label="返回"><i data-lucide="chevron-left"></i></button><h2>提醒设置</h2><span></span></header>
+                <div class="notice">只有在你主动保存提醒时，应用才会请求系统通知权限。</div>
+                <div class="switch-row"><div><strong>事件提醒</strong><div class="helper">当天和提前若干天</div></div><button class="switch on" aria-label="事件提醒已开启" aria-pressed="true"></button></div>
+                <div class="switch-row"><div><strong>中性锁屏文案</strong><div class="helper">隐藏事件名称和敏感详情</div></div><button class="switch on" aria-label="中性文案已开启" aria-pressed="true"></button></div>
+                <h3>已计划</h3>
+                <div class="list">
+                  <button class="list-item" data-modal="permission"><div class="list-icon"><i data-lucide="bell"></i></div><div class="list-main"><strong>我们在一起</strong><span>2027-03-08 09:00 · 提前 7 天</span></div><i class="chevron" data-lucide="chevron-right"></i></button>
+                  <div class="list-item"><div class="list-icon"><i data-lucide="shield"></i></div><div class="list-main"><strong>关怀提醒</strong><span>预计范围开始前 2 天 · 08:30</span></div></div>
+                </div>
+                <h3>免打扰</h3>
+                <button class="list-item"><div class="list-icon"><i data-lucide="moon"></i></div><div class="list-main"><strong>22:00 - 08:00</strong><span>期间提醒顺延到允许时段</span></div><i class="chevron" data-lucide="chevron-right"></i></button>
+              </div>
+            </div>
+
+            <div class="screen" data-screen="life" hidden>
+              <div class="screen-content">
+                <header class="screen-header root"><h2>生命</h2><button class="icon-btn" data-modal="birth" aria-label="编辑出生资料"><i data-lucide="square-pen"></i></button></header>
+                <div class="hero-metric"><span class="eyebrow">从 1998 年 4 月 12 日起</span><strong>10,350 天</strong><span class="muted">出生时间未知，仅展示日期级结果</span></div>
+                <div class="notice sensitive">没有填写出生时刻，因此不会显示看似精确的小时、分钟或秒。</div>
+                <div class="metric-grid">
+                  <div class="metric"><strong>28</strong><span>年</span></div>
+                  <div class="metric"><strong>4</strong><span>月</span></div>
+                  <div class="metric"><strong>4</strong><span>日</span></div>
+                </div>
+                <div class="section-title"><h3>人生节点</h3><button class="text-btn">查看全部</button></div>
+                <div class="list">
+                  <button class="list-item" data-modal="milestone"><div class="date-box"><span>节点</span><strong>11k</strong></div><div class="list-main"><strong>第 11,000 天</strong><span>2028 年 5 月 27 日 · 还有 650 天</span></div><i class="chevron" data-lucide="chevron-right"></i></button>
+                  <button class="list-item"><div class="list-icon"><i data-lucide="cake-slice"></i></div><div class="list-main"><strong>第 29 个生日</strong><span>2027 年 4 月 12 日</span></div><i class="chevron" data-lucide="chevron-right"></i></button>
+                </div>
+                <div class="button-row"><button class="button secondary" data-modal="share"><i data-lucide="share-2"></i>隐私分享</button><button class="button secondary" data-modal="birth"><i data-lucide="settings-2"></i>出生资料</button></div>
+              </div>
+            </div>
+
+            <div class="screen" data-screen="care-intro" hidden>
+              <div class="screen-content">
+                <header class="screen-header root"><h2>关怀</h2><span></span></header>
+                <div class="empty">
+                  <div><div class="empty-icon"><i data-lucide="heart-handshake"></i></div><h3>一个只属于你的私密空间</h3><p>记录经期开始与结束日期，数据足够后展示周期阶段估算。</p><div class="notice sensitive" style="text-align:left">数据只保存在当前加密容器。阶段结果是趋势估算，不提供“安全期”、避孕保证、诊断或治疗建议。</div><button class="button full" data-go="care">理解并主动开启</button></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="screen" data-screen="care" hidden>
+              <div class="screen-content">
+                <header class="screen-header root"><h2>关怀</h2><button class="icon-btn" data-modal="care-privacy" aria-label="隐私设置"><i data-lucide="shield-check"></i></button></header>
+                <div class="hero-metric"><span class="eyebrow">下次经期开始范围 · 常规估算</span><strong style="font-size:30px">8 月 22 - 26 日</strong><span class="muted">基于最近 4 个完整有效周期</span></div>
+                <h3>周期月历</h3>
+                <div class="calendar-grid" aria-label="2026 年 8 月关怀周期月历"><div class="weekday">一</div><div class="weekday">二</div><div class="weekday">三</div><div class="weekday">四</div><div class="weekday">五</div><div class="weekday">六</div><div class="weekday">日</div><button class="day dim">27</button><button class="day dim">28</button><button class="day dim">29</button><button class="day dim">30</button><button class="day dim">31</button><button class="day">1</button><button class="day">2</button><button class="day">3</button><button class="day">4</button><button class="day">5</button><button class="day">6</button><button class="day">7</button><button class="day">8</button><button class="day">9</button><button class="day">10</button><button class="day">11</button><button class="day">12</button><button class="day">13</button><button class="day">14</button><button class="day">15</button><button class="day today">16</button><button class="day">17</button><button class="day">18</button><button class="day">19</button><button class="day">20</button><button class="day">21</button><button class="day cycle-predicted">22</button><button class="day cycle-predicted">23</button><button class="day cycle-predicted">24</button><button class="day cycle-predicted">25</button><button class="day cycle-predicted">26</button><button class="day">27</button><button class="day">28</button><button class="day">29</button><button class="day">30</button><button class="day">31</button></div>
+                <div class="calendar-legend" aria-label="周期阶段图例"><span class="legend-item"><i class="legend-swatch"></i>经期记录</span><span class="legend-item"><i class="legend-swatch follicular"></i>卵泡期估算</span><span class="legend-item"><i class="legend-swatch fertile"></i>易孕窗口估算</span><span class="legend-item"><i class="legend-swatch ovulation"></i>预测排卵范围</span><span class="legend-item"><i class="legend-swatch luteal"></i>黄体期估算</span><span class="legend-item"><i class="legend-swatch predicted"></i>下次经期估算</span></div>
+                <div class="range-bar"><div class="range-line"></div><div class="range-fill"></div><span class="range-label" style="left:28%">22 日</span><span class="range-label" style="left:82%">26 日</span></div>
+                <div class="notice sensitive">除已记录经期外均为趋势估算，可能随新记录改变。不能用于避孕、诊断或治疗；不存在“安全期”判断。</div>
+                <button class="button full" data-go="care-record"><i data-lucide="plus"></i>记录本次经期</button>
+                <div class="section-title"><h3>最近记录</h3><button class="text-btn">查看历史</button></div>
+                <div class="list">
+                  <button class="list-item" data-go="care-record"><div class="date-box"><span>7 月</span><strong>24</strong></div><div class="list-main"><strong>7 月 24 - 28 日</strong><span>周期长度 29 天 · 完整记录</span></div><i class="chevron" data-lucide="chevron-right"></i></button>
+                  <button class="list-item" data-go="care-record"><div class="date-box"><span>6 月</span><strong>25</strong></div><div class="list-main"><strong>6 月 25 - 29 日</strong><span>周期长度 30 天 · 完整记录</span></div><i class="chevron" data-lucide="chevron-right"></i></button>
+                </div>
+                <div class="switch-row"><div><strong>预计范围提醒</strong><div class="helper">范围开始前 2 天 · 中性锁屏文案</div></div><button class="switch on" aria-label="周期提醒已开启" aria-pressed="true"></button></div>
+              </div>
+            </div>
+
+            <div class="screen" data-screen="care-record" hidden>
+              <div class="screen-content">
+                <header class="screen-header"><button class="icon-btn" data-back aria-label="取消"><i data-lucide="x"></i></button><h2>记录经期</h2><button class="header-action" id="save-cycle">保存</button></header>
+                <div class="notice sensitive">Alpha 只记录开始日、结束日和误记状态，不记录症状、情绪或用药。</div>
+                <div class="form-group"><label for="cycle-start">开始日 *</label><input id="cycle-start" type="date" value="2026-08-16" /></div>
+                <div class="form-group"><label for="cycle-end">结束日（可稍后填写）</label><input id="cycle-end" type="date" /></div>
+                <div class="check-row"><input id="mistake" type="checkbox" /><label for="mistake"><strong>标记为误记</strong><div class="helper">误记不会参与预测</div></label></div>
+                <div class="switch-row"><div><strong>暂停预测</strong><div class="helper">暂停后取消所有未来周期提醒</div></div><button class="switch" aria-label="暂停预测已关闭" aria-pressed="false"></button></div>
+                <div class="danger-zone"><h3>删除这条记录</h3><p class="muted small">删除会立即使相关预测失效，并取消旧快照的提醒。</p><button class="button secondary full" data-modal="delete-record"><i data-lucide="trash-2"></i>删除记录</button></div>
+              </div>
+            </div>
+
+            <div class="screen" data-screen="me" hidden>
+              <div class="screen-content">
+                <header class="screen-header root"><h2>我的</h2><span></span></header>
+                <div class="notice">当前为游客模式。核心功能无需注册，数据只保存在本机。</div>
+                <h3>偏好</h3>
+                <div class="list">
+                  <button class="list-item" data-go="reminders"><div class="list-icon"><i data-lucide="bell"></i></div><div class="list-main"><strong>通知与提醒</strong><span>权限、排程、免打扰</span></div><i class="chevron" data-lucide="chevron-right"></i></button>
+                  <button class="list-item" data-modal="privacy"><div class="list-icon"><i data-lucide="lock-keyhole"></i></div><div class="list-main"><strong>隐私与应用锁</strong><span>任务预览、锁屏文案</span></div><i class="chevron" data-lucide="chevron-right"></i></button>
+                </div>
+                <h3>数据</h3>
+                <div class="list">
+                  <button class="list-item" data-go="data"><div class="list-icon"><i data-lucide="database"></i></div><div class="list-main"><strong>数据与备份</strong><span>导出、加密备份、恢复与删除</span></div><i class="chevron" data-lucide="chevron-right"></i></button>
+                </div>
+                <h3>支持</h3>
+                <div class="list">
+                  <button class="list-item"><div class="list-icon"><i data-lucide="circle-help"></i></div><div class="list-main"><strong>关于与反馈</strong><span>协议、隐私说明、反馈渠道</span></div><i class="chevron" data-lucide="chevron-right"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="screen" data-screen="data" hidden>
+              <div class="screen-content">
+                <header class="screen-header"><button class="icon-btn" data-back aria-label="返回"><i data-lucide="chevron-left"></i></button><h2>数据与备份</h2><span></span></header>
+                <div class="notice danger">系统 iCloud / Google 备份不会恢复时光里的业务数据。请主动创建加密备份并妥善保存。</div>
+                <h3>迁移与恢复</h3>
+                <div class="list">
+                  <button class="list-item" data-go="backup"><div class="list-icon"><i data-lucide="archive"></i></div><div class="list-main"><strong>创建加密备份</strong><span>可完整恢复 · 版本化校验</span></div><i class="chevron" data-lucide="chevron-right"></i></button>
+                  <button class="list-item" data-modal="restore"><div class="list-icon"><i data-lucide="folder-open"></i></div><div class="list-main"><strong>从备份恢复</strong><span>先校验和预览，不覆盖当前数据</span></div><i class="chevron" data-lucide="chevron-right"></i></button>
+                </div>
+                <h3>可读数据</h3>
+                <button class="list-item" data-modal="export"><div class="list-icon"><i data-lucide="file-down"></i></div><div class="list-main"><strong>导出 JSON / CSV</strong><span>用于查看或分析，不是完整备份</span></div><i class="chevron" data-lucide="chevron-right"></i></button>
+                <div class="danger-zone"><h3>删除</h3><button class="list-item" data-go="delete"><div class="list-icon" style="color:var(--danger)"><i data-lucide="trash-2"></i></div><div class="list-main"><strong style="color:var(--danger)">删除本地数据</strong><span>选择单类数据或全部清除</span></div><i class="chevron" data-lucide="chevron-right"></i></button></div>
+              </div>
+            </div>
+
+            <div class="screen" data-screen="backup" hidden>
+              <div class="screen-content">
+                <header class="screen-header"><button class="icon-btn" data-back aria-label="返回"><i data-lucide="chevron-left"></i></button><h2>创建加密备份</h2><span></span></header>
+                <p class="muted">选择要写入备份包的数据。敏感分类默认不选。</p>
+                <div class="check-row"><input id="backup-events" type="checkbox" checked /><label for="backup-events"><strong>重要日期与提醒</strong><div class="helper">12 条事件，6 条提醒</div></label></div>
+                <div class="check-row"><input id="backup-life" type="checkbox" /><label for="backup-life"><strong>生命资料</strong><div class="helper">包含完整出生日期，属于敏感信息</div></label></div>
+                <div class="check-row"><input id="backup-cycle" type="checkbox" /><label for="backup-cycle"><strong>周期资料</strong><div class="helper">4 个完整周期，属于健康敏感信息</div></label></div>
+                <div class="form-group" style="margin-top:20px"><label for="backup-password">备份口令 *</label><input id="backup-password" type="password" placeholder="至少 10 个字符" /><p class="helper">口令不会与备份文件保存在一起。遗忘后无法恢复。</p></div>
+                <div class="notice">备份包含 manifest、schema 版本、完整性校验和认证标签。</div>
+                <button class="button full" id="create-backup"><i data-lucide="archive"></i>验证并创建备份</button>
+              </div>
+            </div>
+
+            <div class="screen" data-screen="delete" hidden>
+              <div class="screen-content">
+                <header class="screen-header"><button class="icon-btn" data-back aria-label="返回"><i data-lucide="chevron-left"></i></button><h2>删除本地数据</h2><span></span></header>
+                <div class="notice danger">删除全部数据后，当前容器密钥会被销毁，内容立即不可读。请先确认已有可用的加密备份。</div>
+                <h3>按分类删除</h3>
+                <div class="list">
+                  <button class="list-item"><div class="list-icon"><i data-lucide="calendar-days"></i></div><div class="list-main"><strong>重要日期</strong><span>12 条事件及相关提醒</span></div><i class="chevron" data-lucide="chevron-right"></i></button>
+                  <button class="list-item"><div class="list-icon"><i data-lucide="activity"></i></div><div class="list-main"><strong>生命资料</strong><span>提供立即永久删除</span></div><i class="chevron" data-lucide="chevron-right"></i></button>
+                  <button class="list-item"><div class="list-icon"><i data-lucide="heart-pulse"></i></div><div class="list-main"><strong>周期资料</strong><span>立即永久删除并取消预测提醒</span></div><i class="chevron" data-lucide="chevron-right"></i></button>
+                </div>
+                <div class="danger-zone"><h3>删除全部数据</h3><p class="muted small">包括事件、生命资料、周期、提醒、缓存、搜索索引和临时文件。</p><button class="button danger full" data-modal="delete-all"><i data-lucide="trash-2"></i>删除全部本地数据</button></div>
+              </div>
+            </div>
+
+          <nav class="bottom-tabs" id="bottom-tabs" aria-label="主导航">
+            <span class="prototype-pin pin-6" id="time-nav-pin" aria-hidden="true">6</span>
+            <button class="tab-btn active" data-tab="time"><i data-lucide="calendar-days"></i><span>时光</span></button>
+            <button class="tab-btn" data-tab="life"><i data-lucide="activity"></i><span>生命</span></button>
+            <button class="tab-btn" data-tab="care"><i data-lucide="heart-pulse"></i><span>关怀</span></button>
+            <button class="tab-btn" data-tab="me"><i data-lucide="user-round"></i><span>我的</span></button>
+          </nav>
+          </div>
+
+          <div class="modal-layer" id="modal-layer" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+            <div class="sheet" id="modal-content"><div class="sheet-handle"></div><div class="sheet-header"><h3 id="modal-title">操作</h3><button class="icon-btn" data-close-modal aria-label="关闭"><i data-lucide="x"></i></button></div><div id="modal-body"></div></div>
+          </div>
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        </section>
+
+        <aside class="annotation-panel">
+          <span class="eyebrow" id="annotation-id">T-01</span>
+          <h2 id="annotation-title">关键时间首页</h2>
+          <p id="annotation-summary">首页围绕“下一件是什么、还有多久”展开；搜索下沉到全部事件，避免低频工具挤占首屏。</p>
+          <div class="annotation-label">用户视角布局依据</div>
+          <div class="annotation-list" id="annotation-list">
+            <div class="annotation"><b>1</b><div><strong>先看内容，再决定操作</strong><p>标题、月历和添加放在同一视线层；用户进入首页就知道位置与两个核心动作。</p></div></div>
+            <div class="annotation"><b>2</b><div><strong>首页不承担名称搜索</strong><p>Alpha 的首要任务是看近期日期；类型与提醒筛选足够，完整搜索下沉到“全部事件”。</p></div></div>
+            <div class="annotation"><b>3</b><div><strong>下一件事必须最先回答</strong><p>首条以“下一件”和左侧细标记建立焦点，不再用整行彩色渐变制造噪声。</p></div></div>
+            <div class="annotation"><b>4</b><div><strong>完整计算只给当前焦点</strong><p>淡紫说明已经，杏橙说明距离；两块都保留文字标签，不要求用户记颜色。</p></div></div>
+            <div class="annotation"><b>5</b><div><strong>后续日期一次多看几件</strong><p>普通行只显示日期、提醒和主倒数；完整正数进入详情，长名称也有足够空间。</p></div></div>
+            <div class="annotation"><b>6</b><div><strong>四个目的地保持稳定</strong><p>底栏沿用 FlowTime 的时光、生命、关怀、我的，不复制参考图的人物与对话结构。</p></div></div>
+          </div>
+          <div class="prototype-meta"><span class="tag">MVP Alpha</span><span class="tag">本地优先</span><span class="tag">可点击</span><span class="tag">375px 基线</span></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const screens = {
+      time: { id: 'T-01', title: '关键时间首页', summary: '首页围绕“下一件是什么、还有多久”展开；搜索下沉到全部事件，避免低频工具挤占首屏。', notes: [['先看内容，再决定操作','标题、月历和添加放在同一视线层；用户进入首页就知道位置与两个核心动作。'],['首页不承担名称搜索','Alpha 的首要任务是看近期日期；类型与提醒筛选足够，完整搜索下沉到“全部事件”。'],['下一件事必须最先回答','首条以“下一件”和左侧细标记建立焦点，不再用整行彩色渐变制造噪声。'],['完整计算只给当前焦点','淡紫说明已经，杏橙说明距离；两块都保留文字标签，不要求用户记颜色。'],['后续日期一次多看几件','普通行只显示日期、提醒和主倒数；完整正数进入详情，长名称也有足够空间。'],['四个目的地保持稳定','底栏沿用 FlowTime 的时光、生命、关怀、我的，不复制参考图的人物与对话结构。']] },
+      'time-calendar': { id: 'T-02', title: '时光月历', summary: '按月份浏览事件事实，点击日期查看当天详情或快速创建事件。', notes: [['日期浏览','月视图用于定位事件，不承担首页全部信息。'],['事件可解释','标记仅代表重要日期，不混入健康周期。'],['返回明确','通过返回键回到关键时间首页。']] },
+      'event-detail': { id: 'E-02', title: '事件详情', summary: '集中展示日期计算、下一次发生、提醒和里程碑。', notes: [['结果优先','最重要的“第几天”在首屏呈现。'],['可解释计算','保留时间类型和下一次发生依据。'],['操作收敛','提醒、分享、编辑从详情发起。']] },
+      'event-form': { id: 'E-01', title: '创建事件', summary: '一个事务完成事件、重复规则和提醒配置的输入。', notes: [['先选时间语义','仅日期与具体时间明确分离。'],['保存前预览','在提交前解释下一次发生。'],['权限延迟请求','提醒保存时才申请通知权限。']] },
+      reminders: { id: 'R-03', title: '提醒设置', summary: '展示提醒规则、系统权限、真实排程与失败状态。', notes: [['规则不因拒绝消失','权限关闭时保留提醒配置。'],['锁屏隐私默认','敏感提醒默认使用中性文案。'],['尽力送达','调度状态和修复入口真实可见。']] },
+      life: { id: 'L-01', title: '生命计时', summary: '按用户提供的精度展示生命时长和人生节点。', notes: [['精度诚实','未知出生时刻不补 00:00。'],['日期级降级','时区未解析时仍可安全展示天数。'],['节点可行动','人生节点可设置提醒或隐私分享。']] },
+      'care-intro': { id: 'C-01', title: '开启关怀', summary: '用户主动理解阶段估算边界和隐私规则后才开启周期功能。', notes: [['主动开启','不在首次启动诱导填写健康数据。'],['边界先行','明确阶段不能用于避孕或诊断。'],['本地说明','说明数据保存范围和删除能力。']] },
+      care: { id: 'C-03', title: '关怀首页与周期月历', summary: '在私密月历中呈现经期事实和六类周期阶段估算，并提供记录入口。', notes: [['事实与估算分层','经期记录与各阶段使用文字和颜色双重图例。'],['范围而非单点','易孕和预测排卵均按范围表达，并展示可信度。'],['边界明确','不提供安全期、避孕保证或医学诊断。']] },
+      'care-record': { id: 'C-04', title: '记录周期', summary: 'Alpha 只采集开始日、结束日、误记与暂停状态。', notes: [['最小采集','不出现症状、情绪或用药字段。'],['修改即重算','事实变化后旧预测和提醒失效。'],['删除明显','敏感数据提供立即永久删除。']] },
+      me: { id: 'M-01', title: '我的', summary: '游客状态下集中承载偏好、隐私、数据权利和支持入口。', notes: [['不放登录占位','Alpha 不展示不可用账号入口。'],['风险透明','说明数据只在本机。'],['数据权利可达','导出、备份和删除不藏在深层菜单。']] },
+      data: { id: 'M-04', title: '数据与备份', summary: '严格区分可读导出、加密备份、恢复与删除。', notes: [['系统备份排除','明确 iCloud/Google 无法恢复业务容器。'],['导出不是备份','两个入口与文案完全分离。'],['删除可验证','分类删除与全部清除边界清晰。']] },
+      backup: { id: 'B-01', title: '创建加密备份', summary: '选择备份分类、确认敏感范围并设置独立口令。', notes: [['敏感默认不选','生命和周期需单独勾选。'],['口令风险说明','遗忘口令后无法恢复。'],['格式可验证','包含 manifest、校验和与认证标签。']] },
+      delete: { id: 'Z-01', title: '删除本地数据', summary: '支持按分类删除和销毁整个本地容器。', notes: [['影响范围明确','删除前列出事实、提醒和派生数据。'],['敏感立即删除','生命和周期提供永久删除。'],['全部删除换容器','销毁密钥后创建新游客容器。']] }
+    };
+
+    const modalTemplates = {
+      permission: ['允许通知', `<div class="notice">“我们在一起”将在 2027 年 3 月 8 日 09:00 提醒。锁屏默认显示“你的时光提醒到了”。</div><div class="button-row"><button class="button secondary" data-close-modal>暂不允许</button><button class="button" data-allow>继续授权</button></div>`],
+      'event-filter': ['筛选重要日期', `<fieldset><legend>事件类型</legend><div class="segmented three"><button class="segment active" type="button">全部</button><button class="segment" type="button">生日</button><button class="segment" type="button">纪念日</button></div></fieldset><div class="check-row"><input id="home-filter-reminder" type="checkbox"><label for="home-filter-reminder"><strong>只看已设置提醒</strong><div class="helper">首页只保留高频筛选；名称搜索在“全部事件”中使用</div></label></div><div class="button-row"><button class="button secondary" data-close-modal>取消</button><button class="button" data-apply-filter>应用筛选</button></div>`],
+      'search-filter': ['搜索与筛选', `<div class="form-group"><label for="prototype-event-search">搜索名称</label><input id="prototype-event-search" type="search" placeholder="例如：妈妈的生日" autocomplete="off"></div><fieldset><legend>事件类型</legend><div class="segmented three"><button class="segment active" type="button">全部</button><button class="segment" type="button">生日</button><button class="segment" type="button">纪念日</button></div></fieldset><div class="check-row"><input id="filter-reminder" type="checkbox"><label for="filter-reminder"><strong>只看已设置提醒</strong><div class="helper">筛选只作用于当前本机空间</div></label></div><div class="button-row"><button class="button secondary" data-close-modal>取消</button><button class="button" data-apply-filter>应用筛选</button></div>`],
+      share: ['分享隐私预览', `<div class="notice sensitive">默认隐藏原始日期、生成时间、地点和备注，并将精确天数模糊为区间。</div><div class="form-group"><label>预览文案</label><textarea>我们已经相伴一年多，每一个普通日子都值得记住。</textarea></div><div class="check-row"><input id="exact-share" type="checkbox"><label for="exact-share">显示精确天数（可能反推出开始日期）</label></div><button class="button full" data-share><i data-lucide="share-2"></i>确认并调用系统分享</button>`],
+      birth: ['出生资料', `<div class="form-group"><label for="birth-date">出生日期 *</label><input id="birth-date" type="date" value="1998-04-12"></div><div class="check-row"><input id="birth-unknown" type="checkbox" checked><label for="birth-unknown">出生时间不详</label></div><div class="notice sensitive">时间不详时，只展示与日期匹配的结果，不补成 00:00。</div><button class="button full" data-modal-save>保存资料</button>`],
+      milestone: ['第 11,000 天', `<div class="hero-metric"><span class="eyebrow">人生节点</span><strong>还有 650 天</strong><span class="muted">2028 年 5 月 27 日</span></div><button class="button full" data-modal-save><i data-lucide="bell"></i>设置节点提醒</button>`],
+      'care-privacy': ['关怀隐私设置', `<div class="switch-row"><div><strong>在时光日历叠加周期</strong><div class="helper">仅当前设备、仅本人可见，默认关闭</div></div><button class="switch" aria-label="在时光日历叠加周期" aria-pressed="false"></button></div><div class="switch-row"><div><strong>锁屏显示详情</strong><div class="helper">默认只显示“你的关怀提醒到了”</div></div><button class="switch" aria-label="锁屏显示关怀详情" aria-pressed="false"></button></div>`],
+      privacy: ['隐私与应用锁', `<div class="switch-row"><div><strong>应用锁</strong><div class="helper">进入应用和敏感深链前验证</div></div><button class="switch on" aria-label="应用锁" aria-pressed="true"></button></div><div class="switch-row"><div><strong>任务预览遮罩</strong><div class="helper">进入后台时隐藏页面内容</div></div><button class="switch on" aria-label="任务预览遮罩" aria-pressed="true"></button></div>`],
+      restore: ['从备份恢复', `<div class="form-group"><label for="restore-file">选择 .flowtime-backup 文件</label><input id="restore-file" type="file"></div><div class="notice">文件会先校验口令、完整性和 schema，再展示新增、重复、冲突与跳过数量。确认前不会改变当前容器。</div><button class="button full" data-restore>选择并校验</button>`],
+      export: ['导出 JSON / CSV', `<div class="check-row"><input id="export-events" type="checkbox" checked><label for="export-events">重要日期与提醒</label></div><div class="check-row"><input id="export-life" type="checkbox"><label for="export-life">生命资料（敏感）</label></div><div class="check-row"><input id="export-cycle" type="checkbox"><label for="export-cycle">周期资料（健康敏感）</label></div><div class="notice">包含敏感资料时默认生成加密归档。可读导出不能用于完整恢复。</div><button class="button full" data-export>生成导出</button>`],
+      'delete-record': ['永久删除周期记录？', `<div class="notice danger">删除后旧预测会立即失效，关联的未来提醒将被取消。此操作不能通过回收站恢复。</div><div class="button-row"><button class="button secondary" data-close-modal>取消</button><button class="button danger" data-delete-record>永久删除</button></div>`],
+      'delete-all': ['删除全部本地数据？', `<div class="notice danger">将销毁当前容器密钥，12 条事件、生命资料、4 个周期和全部提醒会立即不可读。</div><div class="form-group"><label for="delete-confirm">输入“删除全部”确认</label><input id="delete-confirm" autocomplete="off"></div><div class="button-row"><button class="button secondary" data-close-modal>取消</button><button class="button danger" data-delete-all>确认删除</button></div>`]
+    };
+
+    const appFrame = document.getElementById('app-frame');
+    const tabs = document.getElementById('bottom-tabs');
+    const timeNavPin = document.getElementById('time-nav-pin');
+    const modalLayer = document.getElementById('modal-layer');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body');
+    const toast = document.getElementById('toast');
+    const historyStack = ['time'];
+    let currentScreen = 'time';
+    let toastTimer;
+    let modalTrigger = null;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    function updateAnnotations(name) {
+      const meta = screens[name] || screens.time;
+      document.getElementById('annotation-id').textContent = meta.id;
+      document.getElementById('annotation-title').textContent = meta.title;
+      document.getElementById('annotation-summary').textContent = meta.summary;
+      document.getElementById('annotation-list').innerHTML = meta.notes.map((n, i) => `<div class="annotation"><b>${i + 1}</b><div><strong>${n[0]}</strong><p>${n[1]}</p></div></div>`).join('');
+    }
+
+    function rootTabFor(name) {
+      if (name === 'life') return 'life';
+      if (name.startsWith('care')) return 'care';
+      if (['me','data','backup','delete'].includes(name)) return 'me';
+      return 'time';
+    }
+
+    function go(name, push = true) {
+      if (!screens[name]) return;
+      document.querySelectorAll('[data-screen]').forEach(el => el.hidden = el.dataset.screen !== name);
+      currentScreen = name;
+      if (push && historyStack[historyStack.length - 1] !== name) historyStack.push(name);
+      const isRoot = ['time','life','care','care-intro','me'].includes(name);
+      appFrame.classList.toggle('no-tabs', !isRoot);
+      tabs.hidden = !isRoot;
+      timeNavPin.hidden = name !== 'time';
+      const tab = rootTabFor(name);
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+      document.querySelectorAll('.screen-link').forEach(el => el.classList.toggle('active', el.dataset.go === name));
+      updateAnnotations(name);
+      document.querySelector(`[data-screen="${name}"]`).scrollTop = 0;
+      if (window.innerWidth <= 900) window.history.pushState({ screen: name }, '', `#${name}`);
+      lucide.createIcons();
+    }
+
+    function back() {
+      if (historyStack.length > 1) historyStack.pop();
+      go(historyStack[historyStack.length - 1] || rootTabFor(currentScreen), false);
+    }
+
+    function openModal(name, trigger) {
+      const template = modalTemplates[name];
+      if (!template) return;
+      modalTrigger = trigger || document.activeElement;
+      modalTitle.textContent = template[0];
+      modalBody.innerHTML = template[1];
+      modalLayer.classList.add('open');
+      modalLayer.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+      setTimeout(() => modalBody.querySelector('input, button, textarea')?.focus(), 0);
+    }
+
+    function closeModal() {
+      modalLayer.classList.remove('open');
+      document.body.style.overflow = '';
+      modalLayer.setAttribute('aria-hidden', 'true');
+      const returnTarget = modalTrigger;
+      modalTrigger = null;
+      returnTarget?.focus();
+    }
+
+    document.addEventListener('click', event => {
+      const goEl = event.target.closest('[data-go]');
+      const tabEl = event.target.closest('[data-tab]');
+      const modalEl = event.target.closest('[data-modal]');
+      if (goEl) go(goEl.dataset.go);
+      if (tabEl) go(tabEl.dataset.tab === 'care' ? 'care' : tabEl.dataset.tab);
+      if (event.target.closest('[data-back]')) back();
+      if (modalEl) openModal(modalEl.dataset.modal, modalEl);
+      if (event.target.closest('[data-close-modal]')) closeModal();
+
+      const switchEl = event.target.closest('.switch');
+      if (switchEl) {
+        switchEl.classList.toggle('on');
+        const on = switchEl.classList.contains('on');
+        switchEl.setAttribute('aria-pressed', String(on));
+        showToast(on ? '设置已开启' : '设置已关闭');
+      }
+      const segment = event.target.closest('.segment');
+      if (segment) {
+        segment.parentElement.querySelectorAll('.segment').forEach(s => s.classList.remove('active'));
+        segment.classList.add('active');
+      }
+      if (event.target.closest('[data-allow]')) { closeModal(); showToast('原型：系统通知权限已允许'); }
+      if (event.target.closest('[data-share]')) { closeModal(); showToast('已生成本地分享预览'); }
+      if (event.target.closest('[data-apply-filter]')) {
+        document.querySelectorAll('.filter-count').forEach(el => { el.hidden = false; el.textContent = '2'; el.setAttribute('aria-label', '当前 2 个筛选条件'); });
+        closeModal(); showToast('已应用 2 个筛选条件');
+      }
+      if (event.target.closest('[data-modal-save]')) { closeModal(); showToast('设置已保存'); }
+      if (event.target.closest('[data-restore]')) showToast('请选择一个备份文件');
+      if (event.target.closest('[data-export]')) { closeModal(); showToast('导出任务已生成'); }
+      if (event.target.closest('[data-delete-record]')) { closeModal(); go('care'); showToast('记录已永久删除，预测已更新'); }
+      if (event.target.closest('[data-delete-all]')) {
+        const value = document.getElementById('delete-confirm')?.value.trim();
+        if (value !== '删除全部') { showToast('请输入“删除全部”'); return; }
+        closeModal(); go('time'); showToast('原型：本地容器已清空');
+      }
+    });
+
+    document.getElementById('save-event').addEventListener('click', () => {
+      const name = document.getElementById('event-name');
+      if (!name.value.trim()) { name.setAttribute('aria-invalid', 'true'); name.focus(); showToast('请填写事件名称'); return; }
+      go('event-detail'); showToast('事件已保存并重新计算提醒');
+    });
+    document.getElementById('save-cycle').addEventListener('click', () => { go('care'); showToast('周期记录已保存，预测已重新计算'); });
+    document.getElementById('create-backup').addEventListener('click', () => {
+      const password = document.getElementById('backup-password');
+      if (password.value.length < 10) { password.focus(); showToast('备份口令至少需要 10 个字符'); return; }
+      showToast('加密备份已创建并通过完整性校验');
+    });
+
+    modalLayer.addEventListener('click', event => { if (event.target === modalLayer) closeModal(); });
+    document.addEventListener('keydown', event => {
+      if (!modalLayer.classList.contains('open')) return;
+      if (event.key === 'Escape') { closeModal(); return; }
+      if (event.key !== 'Tab') return;
+      const focusable = [...modalLayer.querySelectorAll('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    });
+    window.addEventListener('popstate', event => { if (event.state?.screen) go(event.state.screen, false); });
+
+    const careCalendar = document.querySelector('[aria-label="2026 年 8 月关怀周期月历"]');
+    const phaseRanges = [
+      { from: 1, to: 8, className: 'phase-follicular', label: '卵泡期估算' },
+      { from: 9, to: 12, className: 'phase-fertile', label: '易孕窗口估算' },
+      { from: 13, to: 14, className: 'phase-ovulation', label: '预测排卵范围' },
+      { from: 15, to: 21, className: 'phase-luteal', label: '黄体期估算' },
+      { from: 22, to: 26, className: 'cycle-predicted', label: '下次经期开始估算范围' }
+    ];
+    careCalendar?.querySelectorAll('.day:not(.dim)').forEach(day => {
+      const date = Number(day.textContent);
+      const phase = phaseRanges.find(item => date >= item.from && date <= item.to);
+      if (!phase) return;
+      day.classList.add(phase.className);
+      day.setAttribute('aria-label', `8 月 ${date} 日，${phase.label}`);
+    });
+
+    const hash = location.hash.slice(1);
+    if (screens[hash]) go(hash, false);
+    lucide.createIcons();
+  </script>
+</body>
+</html>
